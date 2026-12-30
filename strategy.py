@@ -1,0 +1,27 @@
+import pandas as pd
+
+# load the SPY dataframe and make the index the date column. Also convert dates from string to datetime
+spy_df = pd.read_csv("data/SPY.csv", index_col="Date", parse_dates=True)
+
+# group date index column by month
+spy_grouped = spy_df.groupby(spy_df.index.to_period('M'))
+
+# makes df of the final-day-row of each month
+last_day = spy_grouped.tail(1)
+
+# gets todays year/month
+todays_month = pd.Timestamp.today().to_period('M')
+
+# checks if today's year/month matches the currentmost year/month in the data. If yes, that month does not have a month-end close value yet and is dropped.
+if (todays_month == last_day.index[-1].to_period('M')):
+    last_day = last_day.drop(last_day.index[-1])
+
+# make an average column that gets the 10 month close average
+last_day["Average"] = last_day["Adj Close"].rolling(10).mean()
+
+# drop the first 9 rows of NA average values (these are NA because not enough month-close values existed yet for a 10month close average to exist)
+last_day = last_day.dropna()
+
+# make the signal column that checks if SPY's end-of-month adjusted close is greater than the 10mo rolling average
+last_day["Signal"] = last_day["Adj Close"] > last_day["Average"]
+
