@@ -11,6 +11,9 @@ yf_data = yf.download("SPY", "1993-01-29", auto_adjust= False, multi_level_index
 if(yf_data.empty):
     raise SystemExit("Error: Yahoo Finance Data is Empty")
 
+# change adj close to adj_close 
+yf_data = yf_data.rename(columns={"Adj Close": "Adj_Close"})
+
 # load data into csv
 yf_data.to_csv("data/SPY.csv")
 

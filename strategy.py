@@ -17,11 +17,47 @@ if (todays_month == last_day.index[-1].to_period('M')):
     last_day = last_day.drop(last_day.index[-1])
 
 # make an average column that gets the 10 month close average
-last_day["Average"] = last_day["Adj Close"].rolling(10).mean()
+last_day["Average"] = last_day["Adj_Close"].rolling(10).mean()
 
 # drop the first 9 rows of NA average values (these are NA because not enough month-close values existed yet for a 10month close average to exist)
 last_day = last_day.dropna()
 
 # make the signal column that checks if SPY's end-of-month adjusted close is greater than the 10mo rolling average
-last_day["Signal"] = last_day["Adj Close"] > last_day["Average"]
+last_day["Signal"] = last_day["Adj_Close"] > last_day["Average"]
 
+# ---------- backtest ------------
+
+# starting balances for the strategy and for buy and hold
+strategy_balance = 10000
+buy_hold_balance = 10000
+
+# create a daily percent change column for SPY adjusted close price
+spy_df["Return"] = spy_df["Adj_Close"].pct_change() * 100
+
+# Create a position column for spy_df. Start with the closing month dataframe and get the T/F signal column. Next, convert T/F values into 1 and 0. 
+# On the next line, use ffill() to fill every NaN value for spy_df["Position"] (ie, every day that isnt an end-of-month close value) with the most recent signal.
+# This basically says, keep holding SPY or keep holding cash until the next signal that says otherwise. Finally, use shift(2) to delay signal action by 2 days to 
+# account for learning the signal on the month-end close day (first day delay), then buying/selling at the CLOSE of the following day (second day delay).
+
+spy_df["Position"] = last_day["Signal"].astype(int)
+spy_df["Position"] = spy_df["Position"].ffill().shift(2)
+
+# start in 1994. the end date is only for checking against my old results
+spy_df = spy_df.loc["1994":"2026-10-29"]
+
+# position on the first day, so we aren't charged a trade on day one
+prev_position = spy_df["Position"].iloc[0]
+
+for row in spy_df.itertuples():
+    buy_hold_balance = buy_hold_balance * (1 + (row.Return / 100))
+
+    if (row.Position == 1):
+        strategy_balance = strategy_balance * (1 + (row.Return / 100))
+
+    # simulating 0.05% cost each buy or sell
+    if (row.Position != prev_position):
+        strategy_balance = strategy_balance * (1 - 0.0005)
+
+    prev_position = row.Position
+
+print(f"Strategy = ${strategy_balance:,.0f}. Buy and hold = ${buy_hold_balance:,.0f}")
