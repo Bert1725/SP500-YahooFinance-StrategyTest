@@ -42,15 +42,19 @@ spy_df["Return"] = spy_df["Adj_Close"].pct_change() * 100
 spy_df["Position"] = last_day["Signal"].astype(int)
 spy_df["Position"] = spy_df["Position"].ffill().shift(2)
 
-# start in 1994. the end date is only for checking against my old results
-spy_df = spy_df.loc["1994":"2026-10-29"]
+# start backtest in 1994. end at the end of existing data
+spy_df = spy_df.loc["1994":]
 
-# position on the first day, so we aren't charged a trade on day one
+# in the backtest loop, a .05% cost is simulated on buys/sells for trading costs. The line below starts the loop at the first day's own
+# position to avoid charging for a trade that never occurred.
 prev_position = spy_df["Position"].iloc[0]
 
+# backtest loop
 for row in spy_df.itertuples():
+    # buying and holding SPY 
     buy_hold_balance = buy_hold_balance * (1 + (row.Return / 100))
 
+    # checks if a signal occurs (price above 10/month avg) to buy
     if (row.Position == 1):
         strategy_balance = strategy_balance * (1 + (row.Return / 100))
 
@@ -58,6 +62,7 @@ for row in spy_df.itertuples():
     if (row.Position != prev_position):
         strategy_balance = strategy_balance * (1 - 0.0005)
 
+    # changes prev_position to update the logic for the if-statement above that checks if buy/sell signal changes on the current row
     prev_position = row.Position
 
 print(f"Strategy = ${strategy_balance:,.0f}. Buy and hold = ${buy_hold_balance:,.0f}")
