@@ -65,4 +65,15 @@ for row in spy_df.itertuples():
     # changes prev_position to update the logic for the if-statement above that checks if buy/sell signal changes on the current row
     prev_position = row.Position
 
-print(f"Strategy = ${strategy_balance:,.0f}. Buy and hold = ${buy_hold_balance:,.0f}")
+print(f"\nStrategy = ${strategy_balance:,.0f}. Buy and hold = ${buy_hold_balance:,.0f}\n")
+
+# find years between first and last day 
+years = (spy_df.index[-1] - spy_df.index[0]).days / 365.25
+
+# get average yearly return % for strategy and buy hold
+strategy_yearly = pow((strategy_balance / 10000), 1 / years) - 1
+buy_hold_yearly = pow((buy_hold_balance / 10000), 1 / years) - 1
+
+print(f"Buy and hold average yearly % return: {buy_hold_yearly:.3%}")
+print(f"Strategy average yearly % return: {strategy_yearly:.3%}\n")
+
