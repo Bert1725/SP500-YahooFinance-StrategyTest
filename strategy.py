@@ -27,10 +27,6 @@ last_day["Signal"] = last_day["Adj_Close"] > last_day["Average"]
 
 # ---------- backtest ------------
 
-# starting balances for the strategy and for buy and hold
-strategy_balance = 10000
-buy_hold_balance = 10000
-
 # create a daily percent change column for SPY adjusted close price
 spy_df["Return"] = spy_df["Adj_Close"].pct_change() * 100
 
@@ -49,10 +45,29 @@ spy_df = spy_df.loc["1994":]
 # position to avoid charging for a trade that never occurred.
 prev_position = spy_df["Position"].iloc[0]
 
+# starting balances for the strategy and for buy and hold
+strategy_balance = 10000
+buy_hold_balance = 10000
+
+# variables to get worst drop % for buy and hold and the strategy\
+peak_buy_hold = 10000
+worst_drop_buy_hold = 0
+
+peak_strategy = 10000
+worst_drop_strategy = 0
+
 # backtest loop
 for row in spy_df.itertuples():
     # buying and holding SPY 
     buy_hold_balance = buy_hold_balance * (1 + (row.Return / 100))
+
+    # peak buy hold
+    if(buy_hold_balance > peak_buy_hold):
+        peak_buy_hold = buy_hold_balance
+
+    # worst drop buy/hold. asks, how far is price below the highest peak
+    if(((buy_hold_balance / peak_buy_hold) - 1) < worst_drop_buy_hold):
+        worst_drop_buy_hold = ((buy_hold_balance / peak_buy_hold) - 1)
 
     # checks if a signal occurs (price above 10/month avg) to buy
     if (row.Position == 1):
@@ -61,6 +76,14 @@ for row in spy_df.itertuples():
     # simulating 0.05% cost each buy or sell
     if (row.Position != prev_position):
         strategy_balance = strategy_balance * (1 - 0.0005)
+
+    # peak strategy
+    if(strategy_balance > peak_strategy):
+            peak_strategy = strategy_balance
+
+    # worst drop strategy
+    if(((strategy_balance / peak_strategy) - 1) < worst_drop_strategy):
+            worst_drop_strategy = ((strategy_balance / peak_strategy) - 1)
 
     # changes prev_position to update the logic for the if-statement above that checks if buy/sell signal changes on the current row
     prev_position = row.Position
@@ -76,4 +99,7 @@ buy_hold_yearly = pow((buy_hold_balance / 10000), 1 / years) - 1
 
 print(f"Buy and hold average yearly % return: {buy_hold_yearly:.3%}")
 print(f"Strategy average yearly % return: {strategy_yearly:.3%}\n")
+
+print(f"Worst Drop % for buy/hold: {worst_drop_buy_hold:.3%}")
+print(f"Worst Drop % for strategy: {worst_drop_strategy:.3%}\n")
 
