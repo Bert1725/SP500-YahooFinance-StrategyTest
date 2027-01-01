@@ -56,10 +56,17 @@ worst_drop_buy_hold = 0
 peak_strategy = 10000
 worst_drop_strategy = 0
 
+# lists to hold daily balances for srategy and buy and hold
+strategy_history = []
+buy_hold_history = []
+
 # backtest loop
 for row in spy_df.itertuples():
     # buying and holding SPY 
     buy_hold_balance = buy_hold_balance * (1 + (row.Return / 100))
+    
+    # store daily balance of buy/hold 
+    buy_hold_history.append(f"${buy_hold_balance:,.2f}")
 
     # peak buy hold
     if(buy_hold_balance > peak_buy_hold):
@@ -76,6 +83,9 @@ for row in spy_df.itertuples():
     # simulating 0.05% cost each buy or sell
     if (row.Position != prev_position):
         strategy_balance = strategy_balance * (1 - 0.0005)
+    
+    # store daily balance of strategy
+    strategy_history.append(f"${strategy_balance:,.2f}")
 
     # peak strategy
     if(strategy_balance > peak_strategy):
@@ -85,8 +95,11 @@ for row in spy_df.itertuples():
     if(((strategy_balance / peak_strategy) - 1) < worst_drop_strategy):
             worst_drop_strategy = ((strategy_balance / peak_strategy) - 1)
 
-    # changes prev_position to update the logic for the if-statement above that checks if buy/sell signal changes on the current row
+    # changes prev_position to the current row's position to update logic for .05% cost if-statement
     prev_position = row.Position
+
+spy_df["Buy_Hold_Balance"] = buy_hold_history
+spy_df["Strategy_Balance"] = strategy_history
 
 print(f"\nStrategy = ${strategy_balance:,.0f}. Buy and hold = ${buy_hold_balance:,.0f}\n")
 
@@ -96,6 +109,8 @@ years = (spy_df.index[-1] - spy_df.index[0]).days / 365.25
 # get average yearly return % for strategy and buy hold
 strategy_yearly = pow((strategy_balance / 10000), 1 / years) - 1
 buy_hold_yearly = pow((buy_hold_balance / 10000), 1 / years) - 1
+
+print(spy_df)
 
 print(f"Buy and hold average yearly % return: {buy_hold_yearly:.3%}")
 print(f"Strategy average yearly % return: {strategy_yearly:.3%}\n")
