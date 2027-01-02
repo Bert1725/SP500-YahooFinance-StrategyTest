@@ -12,7 +12,7 @@ I used 33 years of Yahoo Finance data (Jan 1994 to Dec 2026) to simulate both bu
 | Worst drop | -55.2% | -27.7% |
 
 ## Conclusion: 
-No, the returns of the strategy could not beat buying and holding the S&P500. Despite buying and holding having 1.7 percentage points more return per year, the strategy had much less risk, cutting the worst simulated balance drop about in half (49.8%).
+No, the returns of the strategy could not beat buying and holding the S&P500. Despite buying and holding having 1.7 percentage points more return per year, though, the strategy had much less risk, cutting the worst simulated balance drop about in half (49.8%).
 
 ## How Trades Work:
 * Trades happen at the close of the following day after the signal to prevent look-ahead bias. If look-ahead bias did exist, the strategy could react to a
