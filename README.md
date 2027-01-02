@@ -21,9 +21,10 @@ signal using future data that it would not have truly been able to see in that m
 * Each trade taken for the strategy costs 0.05% to simulate the bid/ask spread of the market.
 
 ## Limits:
-* No interest gained on cash while it sits out. Normally, cash sitting in a savings account or money market fund earns interest. During long periods of the strategy staying in cash, this makes the strategy look slightly worse than it would be.
+* No interest gained on cash while it sits out- Normally, cash sitting in a savings account or money market fund earns interest. During long periods of the strategy staying in cash, this makes the strategy look slightly worse than it would be.
 
-* No taxes involved. Selling at a profit usually involves paying tax during tax season each year. The strategy sells from time to time, and buy and hold never does, so this makes the strategy look better than it would be.
+* No taxes involved- Selling at a profit usually involves paying tax during tax season each year. The strategy sells from time to time, and buy and hold never does, so this makes the strategy look better than it would be.D
+
 
 [See the charts here](results.ipynb)
 
